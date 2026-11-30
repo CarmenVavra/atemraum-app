@@ -8,4 +8,8 @@ export default defineConfig({
             refresh: true,
         }),
     ],
+    server: {
+        port: 6800,
+        strictPort: true,
+    },
 });

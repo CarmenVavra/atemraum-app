@@ -1,7 +1,7 @@
 @echo off
 REM ============================================================
 REM  Atemraum - lokale Entwicklung starten (PHP-Server + Vite)
-REM  App: http://localhost:8111
+REM  App: http://localhost:8111  (Vite: Port 6800)
 REM ============================================================
 setlocal
 cd /d "%~dp0"
@@ -26,7 +26,7 @@ if not exist database\database.sqlite (
 
 php artisan migrate --force
 
-netstat -ano | findstr ":%APP_PORT% " | findstr LISTENING >nul
+netstat -ano | findstr /R /C:":%APP_PORT%  *0\.0\.0\.0:0 " /C:":%APP_PORT%  *\[::\]:0 " >nul
 if %errorlevel%==0 (
     echo [Atemraum] Port %APP_PORT% ist bereits belegt. Bitte zuerst stop.bat ausfuehren.
     pause

@@ -9,8 +9,7 @@ taskkill /FI "WINDOWTITLE eq Atemraum PHP*" /T /F >nul 2>&1
 taskkill /FI "WINDOWTITLE eq Atemraum Vite*" /T /F >nul 2>&1
 
 REM Falls die Fenster bereits geschlossen wurden: Prozesse ueber die Ports beenden
-for /f "tokens=5" %%a in ('netstat -ano ^| findstr ":8111 " ^| findstr LISTENING') do taskkill /PID %%a /T /F >nul 2>&1
-for /f "tokens=5" %%a in ('netstat -ano ^| findstr ":5173 " ^| findstr LISTENING') do taskkill /PID %%a /T /F >nul 2>&1
+powershell -NoProfile -Command "Get-NetTCPConnection -LocalPort 8111,6800 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }"
 
 REM Vite-Hot-Datei entfernen, damit Laravel wieder die gebauten Assets nutzt
 if exist public\hot del /q public\hot
