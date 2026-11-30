@@ -74,10 +74,14 @@ class PagesTest extends TestCase
 
     public function test_legal_pages_are_public_and_use_legal_config(): void
     {
-        config(['legal.owner_name' => 'Musterfrau GmbH', 'legal.vat_id' => 'DE123456789']);
+        config(['legal.name' => 'Erika Musterfrau', 'legal.address' => 'c/o Impressum-Service 1', 'legal.zip_city' => '1010 Wien']);
 
-        $this->get('/impressum')->assertOk()->assertSee('Impressum')->assertSee('Musterfrau GmbH')->assertSee('DE123456789');
-        $this->get('/datenschutz')->assertOk()->assertSee('Datenschutzerklärung')->assertSee('Musterfrau GmbH');
+        $this->get('/impressum')->assertOk()->assertSee('Impressum')->assertSee('Erika Musterfrau')->assertSee('c/o Impressum-Service 1')->assertSee('1010 Wien');
+        $this->get('/datenschutz')->assertOk()->assertSee('Datenschutzerklärung')->assertSee('Erika Musterfrau');
+
+        // Ohne LEGAL_ADDRESS erscheinen nur PLZ/Ort – keine leere Zeile, kein Platzhalter
+        config(['legal.address' => null]);
+        $this->get('/impressum')->assertOk()->assertDontSee('c/o Impressum-Service 1');
     }
 
     public function test_layout_links_legal_pages_and_pwa_manifest(): void

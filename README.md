@@ -48,15 +48,15 @@ npm run build
 
 ## Deployment
 
-`deploy.sh` (Bash, z. B. per Git Bash/WSL) prüft Tests und Code-Stil, baut die Assets, überträgt per `rsync` und führt auf dem Server `composer install`, Migrationen und Caches aus. Konfiguration über `.deploy.env`:
+Live unter **https://atemraum.caryssa.at** (netcup, Dokumentstamm `atemraum.caryssa.at/app/public`). In der Git Bash:
 
-```
-DEPLOY_HOST=ssh-user@example.netcup.net
-DEPLOY_PATH=/pfad/zur/app
-DEPLOY_PHP=php
+```bash
+./deploy.sh --setup   # einmalig: Ordner + .env auf dem Server
+./deploy.sh           # Tests/Pint/Larastan, Release bauen, hochladen, aktivieren
 ```
 
-Der Webroot der Domain muss auf `…/public` zeigen. Vor dem Go-Live die `LEGAL_*`-Werte in der `.env` (Impressum/Datenschutz) und `MAIL_*` (für „Passwort vergessen“) setzen.
+Konfiguration in `.deploy.env` (Vorlage `.deploy.env.example`), Server-`.env` aus `.env.production.example`.
+Details, Rollback und Fehlersuche: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 Projektregeln: siehe [CLAUDE.md](CLAUDE.md).
 

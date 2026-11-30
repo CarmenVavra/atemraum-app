@@ -4,18 +4,20 @@
         <h1 class="text-[28px] font-semibold">Datenschutzerklärung</h1>
 
         <section>
-            <h2 class="card-title">1. Verantwortliche Stelle</h2>
+            <h2 class="card-title">1. Verantwortliche Person</h2>
             <p class="mt-2">
-                {{ $legal['owner_name'] }}, {{ $legal['street'] }}, {{ $legal['zip_city'] }}, {{ $legal['country'] }}<br>
-                E-Mail: {{ $legal['email'] }}
+                {{ $legal['name'] }}<br>
+                @if(filled($legal['address']))
+                    {{ $legal['address'] }}<br>
+                @endif
+                {{ $legal['zip_city'] }}, {{ $legal['country'] }}<br>
+                E-Mail: <a href="mailto:{{ $legal['email'] }}" class="link-pri">{{ $legal['email'] }}</a>
             </p>
-            @if($legal['dpo'])
-                <p class="mt-2">Datenschutzbeauftragte:r: {{ $legal['dpo'] }}</p>
-            @endif
+            <p class="mt-2 text-ink2">Atemraum wird als privates, nicht kommerzielles Projekt betrieben.</p>
         </section>
 
         <section>
-            <h2 class="card-title">2. Welche Daten wir verarbeiten</h2>
+            <h2 class="card-title">2. Welche Daten verarbeitet werden</h2>
             <ul class="mt-2 list-disc space-y-1 pl-5">
                 <li><strong>Kontodaten:</strong> Name, E-Mail-Adresse, Passwort (nur verschlüsselt als Hash gespeichert).</li>
                 <li><strong>Deine Einträge:</strong> Zeitpunkte gerauchter, abgewehrter oder aufgeschobener Zigaretten, optional Auslöser und Intensität, Atem-Reset-Sitzungen, Tagesstatus, Ziele, Zeitfenster und Wunsch-Töpfe.</li>
@@ -26,7 +28,7 @@
 
         <section>
             <h2 class="card-title">3. Zweck und Rechtsgrundlage</h2>
-            <p class="mt-2">Wir verarbeiten deine Daten ausschließlich, um dir die Funktionen von Atemraum bereitzustellen (Art. 6 Abs. 1 lit. b DSGVO). Gesundheitsdaten verarbeiten wir nur auf Grundlage deiner ausdrücklichen Einwilligung (Art. 9 Abs. 2 lit. a DSGVO), die du durch das freiwillige Eintragen erteilst und jederzeit widerrufen kannst, indem du die Einträge bzw. dein Konto löschst. Server-Logdateien dienen der Sicherheit des Betriebs (Art. 6 Abs. 1 lit. f DSGVO).</p>
+            <p class="mt-2">Ich verarbeite deine Daten ausschließlich, um dir die Funktionen von Atemraum bereitzustellen (Art. 6 Abs. 1 lit. b DSGVO). Gesundheitsdaten verarbeite ich nur auf Grundlage deiner ausdrücklichen Einwilligung (Art. 9 Abs. 2 lit. a DSGVO), die du durch das freiwillige Eintragen erteilst und jederzeit widerrufen kannst, indem du die Einträge bzw. dein Konto löschst. Server-Logdateien dienen der Sicherheit des Betriebs (Art. 6 Abs. 1 lit. f DSGVO).</p>
         </section>
 
         <section>
@@ -41,12 +43,12 @@
 
         <section>
             <h2 class="card-title">6. Cookies & Offline-Speicher</h2>
-            <p class="mt-2">Wir setzen nur technisch notwendige Cookies (Sitzung, CSRF-Schutz). Für die Nutzung als App (PWA) legt dein Browser einen Zwischenspeicher für Programmdateien an; persönliche Einträge werden dort nicht dauerhaft abgelegt.</p>
+            <p class="mt-2">Atemraum setzt nur technisch notwendige Cookies (Sitzung, CSRF-Schutz). Für die Nutzung als App (PWA) legt dein Browser einen Zwischenspeicher für Programmdateien an; persönliche Einträge werden dort nicht dauerhaft abgelegt.</p>
         </section>
 
         <section>
             <h2 class="card-title">7. Speicherdauer</h2>
-            <p class="mt-2">Deine Daten speichern wir, solange dein Konto besteht. Wenn du dein Konto unter „Konto“ löschst, werden alle zugehörigen Daten unverzüglich entfernt. Server-Logdateien werden nach spätestens [14] Tagen gelöscht.</p>
+            <p class="mt-2">Deine Daten werden gespeichert, solange dein Konto besteht. Wenn du dein Konto unter „Konto“ löschst, werden alle zugehörigen Daten unverzüglich entfernt. Server-Logdateien werden vom Hoster nach kurzer Zeit automatisch gelöscht.</p>
         </section>
 
         <section>

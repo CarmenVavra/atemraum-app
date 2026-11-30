@@ -103,7 +103,8 @@ CRITICAL: Never commit code that breaks the test suite or fails the code style c
 - Schrift „Atkinson Hyperlegible Next“ liegt lokal unter `/public/fonts/` – keine externen Fonts, keine Tracking-Skripte, keine CDNs.
 - App-Icons **ausschließlich** unter `/public/app-icons/` (niemals `/icon` oder `/icons`). Neu erzeugen: `php scripts/generate-app-icons.php`.
 - PWA: `public/manifest.json`, `public/sw.js` (cacht nur statische Dateien; persönliche Daten/API-Antworten werden nie gecacht), Offline-Seite `/offline`.
-- Rechtliches: `/impressum` und `/datenschutz` lesen `config/legal.php` (`LEGAL_*` in `.env`). Vor Go-Live befüllen und prüfen lassen.
+- Rechtliches: `/impressum` und `/datenschutz` lesen `config/legal.php` (`LEGAL_*` in `.env`). Betreiberin ist eine **Privatperson**: nur Name, optionale c/o-Anschrift, PLZ/Ort, Land, E-Mail, Hoster – keine Straße, kein Telefon, keine USt-IdNr.
+- Deployment: `./deploy.sh` (Git Bash) → https://atemraum.caryssa.at, Dokumentstamm `atemraum.caryssa.at/app/public`, Release-Ordner + Symlink, SQLite in `shared/`. Kein `db:seed` in Produktion (nur Demo-Konto). Details: `DEPLOYMENT.md`.
 
 ### Architektur
 - Domänenlogik in `app/Services/`: `SmokeFreeWindowService` (Inseln, Etappenziele, Zeitfenster, rauchfreie Tage, Tagesband), `ReductionMetricsService` (Korridor, Puffer, Ersparnis, Wunsch-Töpfe, Limit-Vorschlag), `PatternInsightService` (Heatmap, Auslöser), `VitalInsightService`, `TodayOverviewService` (bündelt „Heute“).
