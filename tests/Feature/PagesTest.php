@@ -62,6 +62,14 @@ class PagesTest extends TestCase
         $this->actingAs($user)->get('/ziele')->assertSee('Wellness-Auszeit');
     }
 
+    public function test_log_cigarette_button_comes_first_on_today_page(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get('/heute')
+            ->assertSeeInOrder(['Zigarette eintragen', 'Tages-Korridor', 'Aufschieben (5 / 10 Min.)']);
+    }
+
     public function test_pages_never_use_native_browser_dialogs(): void
     {
         $user = User::factory()->create();

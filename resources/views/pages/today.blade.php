@@ -38,6 +38,16 @@
         </div>
     </header>
 
+    {{-- Schnell-Eintrag ganz oben: ohne Scrollen erreichbar --}}
+    <button type="button" data-quick-log class="mb-5 flex w-full min-h-[72px] items-center gap-4 rounded-tile border-[1.5px] border-acc bg-acc-soft px-4 py-3 text-left text-acc-text hover:brightness-110 disabled:opacity-60" x-on:click="logCigarette()" x-bind:disabled="busy">
+        <x-app-icon name="plus" size="28"/>
+        <span class="flex-1">
+            <span class="block text-[20px] font-semibold text-ink">Zigarette eintragen</span>
+            <span class="block text-[15px]">Sofort – ohne Urteil, nur Überblick</span>
+        </span>
+        <span class="shrink-0 text-[15px] text-ink2" aria-hidden="true"><span x-text="corridor.count"></span> heute</span>
+    </button>
+
     <div class="card-grid">
         {{-- Status: Tages-Korridor & Rauchfreie Insel --}}
         <section class="card" aria-labelledby="corridor-title">
@@ -127,13 +137,6 @@
                     <span class="block text-[15px] text-ink2">60–180 Sek. · sanfte Atemübung</span>
                 </span>
                 <x-app-icon name="arrow"/>
-            </button>
-            <button type="button" class="mt-3 flex w-full min-h-[64px] items-center gap-4 rounded-tile border-[1.5px] border-acc bg-acc-soft px-4 py-2 text-left text-acc-text hover:brightness-110 disabled:opacity-60" x-on:click="logCigarette()" x-bind:disabled="busy">
-                <x-app-icon name="plus" size="26"/>
-                <span class="flex-1">
-                    <span class="block text-[19px] font-semibold text-ink">Zigarette eintragen</span>
-                    <span class="block text-[15px]">Sofort – ohne Urteil, nur Überblick</span>
-                </span>
             </button>
         </section>
 
