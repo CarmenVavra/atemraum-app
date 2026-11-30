@@ -1,0 +1,23 @@
+{
+    "name": "Atemraum",
+    "short_name": "Atemraum",
+    "description": "Ruhige Begleitung beim sanften Reduzieren – rauchfreie Inseln, Atem-Reset, Vitalwerte 50+ und Wunsch-Töpfe.",
+    "lang": "de",
+    "dir": "ltr",
+    "start_url": "/heute",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#222629",
+    "theme_color": "#222629",
+    "categories": ["health", "lifestyle"],
+    "icons": [
+        { "src": "/app-icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "/app-icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "/app-icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ],
+    "shortcuts": [
+        { "name": "Atem-Reset", "url": "/heute?atem=1", "icons": [{ "src": "/app-icons/icon-192.png", "sizes": "192x192" }] },
+        { "name": "Radar", "url": "/radar", "icons": [{ "src": "/app-icons/icon-192.png", "sizes": "192x192" }] }
+    ]
+}
