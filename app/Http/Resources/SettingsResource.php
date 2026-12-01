@@ -23,7 +23,10 @@ class SettingsResource extends JsonResource
             'baseline_daily_cigarettes' => $this->baseline_daily_cigarettes,
             'pack_price' => round($this->pack_price, 2),
             'cigarettes_per_pack' => $this->cigarettes_per_pack,
-            'price_per_cigarette' => round($this->pricePerCigarette(), 2),
+            // In Cent rechnen: 9,10 € / 20 = 45,5 ct → 0,46 € (round() auf 0,455 liefert ab PHP 8.4 sonst 0,45).
+            'price_per_cigarette' => $this->cigarettes_per_pack > 0
+                ? round(round($this->pack_price * 100) / $this->cigarettes_per_pack) / 100
+                : 0.0,
             'daily_limit' => $this->daily_limit,
             'wake_time' => $this->wake_time,
             'theme' => $this->theme,
