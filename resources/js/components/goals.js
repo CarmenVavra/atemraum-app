@@ -1,4 +1,9 @@
-import { api, toast, confirmDialog, euro, decimal } from '../helpers';
+import { api, toast, confirmDialog, euro, decimal, longDate, startReductionNow } from '../helpers';
+
+const isoDay = (date) => {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+};
 
 const WEEKDAYS = [
     [1, 'Mo'],
@@ -24,6 +29,63 @@ export default (initial) => ({
     sheet: null, // 'goal' | 'window'
     newGoal: { title: '', target_amount: 100 },
     newWindow: { label: '', mode: 'time', start_time: '20:00', end_time: '', after_wake_minutes: 30, weekdays: [1, 2, 3, 4, 5, 6, 7] },
+
+    // ---------- Start der Reduktion ----------
+    startDate: '',
+    today: isoDay(new Date()),
+    maxDate: isoDay(new Date(Date.now() + 60 * 86400000)),
+
+    get startStatus() {
+        const at = this.settings.reduction_started_at;
+        if (!at) return 'Du bist in der Vorbereitung – noch nicht gestartet. Du entscheidest, wann es losgeht.';
+        return this.settings.reduction_started
+            ? `Gestartet am ${longDate(at)}.`
+            : `Dein Start ist geplant für ${longDate(at)}.`;
+    },
+
+    // Nach einer Änderung neu laden, damit Ersparnis & Töpfe frisch berechnet werden.
+    reloadSoon() {
+        setTimeout(() => window.location.reload(), 900);
+    },
+
+    async startNow() {
+        const settings = await startReductionNow();
+        if (!settings) return;
+        this.settings = settings;
+        this.reloadSoon();
+    },
+
+    async restartNow() {
+        const ok = await confirmDialog({
+            title: 'Ab jetzt neu beginnen?',
+            message: 'Ersparnis und rauchfreie Inseln zählen dann ab jetzt. Deine bisherigen Einträge bleiben erhalten.',
+            confirmLabel: 'Neu beginnen',
+        });
+        if (!ok) return;
+        this.settings = (await api('put', '/settings/reduction-start', {})).settings;
+        toast('Neuer Anfang – in deinem Tempo.');
+        this.reloadSoon();
+    },
+
+    async planStart() {
+        if (!this.startDate) return;
+        this.settings = (await api('put', '/settings/reduction-start', { date: this.startDate })).settings;
+        this.startDate = '';
+        toast(this.settings.reduction_started ? 'Gestartet. In deinem Tempo.' : 'Dein Start ist geplant.');
+        this.reloadSoon();
+    },
+
+    async resetStart() {
+        const ok = await confirmDialog({
+            title: 'Zurück in die Vorbereitung?',
+            message: 'Ersparnis und Inseln pausieren, bis du wieder startest. Deine Einträge bleiben erhalten.',
+            confirmLabel: 'Zurück in die Vorbereitung',
+        });
+        if (!ok) return;
+        this.settings = (await api('delete', '/settings/reduction-start')).settings;
+        toast('Alles in Ruhe – du startest, wann du möchtest.');
+        this.reloadSoon();
+    },
 
     get pricePerCigarette() {
         return this.settings.cigarettes_per_pack > 0 ? this.settings.pack_price / this.settings.cigarettes_per_pack : 0;

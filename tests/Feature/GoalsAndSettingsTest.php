@@ -37,7 +37,7 @@ class GoalsAndSettingsTest extends TestCase
     public function test_limit_suggestion_can_be_accepted_or_snoozed(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-11-30 10:00'));
-        $user = User::factory()->create();
+        $user = User::factory()->create(['created_at' => now()->subDays(30)]);
         $user->setting()->update(['daily_limit' => 8, 'baseline_daily_cigarettes' => 15]);
         foreach (['2026-11-25', '2026-11-26', '2026-11-27'] as $date) {
             SmokeLog::factory()->count(5)->for($user)->at("$date 09:00:00")->create();

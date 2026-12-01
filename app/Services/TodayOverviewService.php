@@ -20,7 +20,7 @@ class TodayOverviewService
      */
     public function summary(User $user, CarbonInterface $now): array
     {
-        $lastSmoked = $this->windows->lastSmokedAt($user, $now);
+        $settings = $user->setting();
         $minutes = $this->windows->currentSmokeFreeMinutes($user, $now);
         $totals = $this->metrics->totals($user, $now);
         $goals = $this->metrics->goalProgress($user, $now);
@@ -28,9 +28,13 @@ class TodayOverviewService
 
         return [
             'now' => $now->toIso8601String(),
+            'reduction' => [
+                'started' => $settings->reductionStarted($now),
+                'starts_at' => $settings->reductionStart()?->toIso8601String(),
+            ],
             'corridor' => $this->metrics->corridor($user, $now),
             'island' => [
-                'since' => ($lastSmoked ?? $user->created_at)?->toIso8601String(),
+                'since' => $this->windows->islandSince($user, $now)?->toIso8601String(),
                 'minutes' => $minutes,
                 'name' => $this->windows->islandName($this->windows->islandEnd($now)->subMinute()),
                 'ends_at' => $this->windows->islandEnd($now)->format('H:i'),

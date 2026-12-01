@@ -42,4 +42,20 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    /**
+     * Test-Konten laufen standardmäßig bereits (Start = Kontoanlage).
+     */
+    public function configure(): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->setting()->update(['reduction_started_at' => $user->created_at]));
+    }
+
+    /**
+     * Konto in der Vorbereitung: Reduktion noch nicht gestartet.
+     */
+    public function preparing(): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->setting()->update(['reduction_started_at' => null]));
+    }
 }

@@ -28,6 +28,8 @@ class SettingsResource extends JsonResource
             'wake_time' => $this->wake_time,
             'theme' => $this->theme,
             'show_blood_pressure' => $this->show_blood_pressure,
+            'reduction_started_at' => $this->reduction_started_at?->toIso8601String(),
+            'reduction_started' => $this->reductionStarted(now()),
         ];
     }
 

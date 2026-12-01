@@ -1,4 +1,4 @@
-import { api, toast, duration, clock, nextMilestone, islandName, islandEnd, hhmm, euro } from '../helpers';
+import { api, toast, duration, clock, nextMilestone, islandName, islandEnd, hhmm, euro, longDate, startReductionNow } from '../helpers';
 
 const BODY_IMPULSES = [
     { title: 'Nacken', text: 'Schultern beim Einatmen sanft heben, beim Ausatmen fallen lassen.' },
@@ -98,6 +98,20 @@ export default (initial) => ({
 
     get ringDegrees() {
         return Math.min(1, this.smokeFreeMinutes / this.milestone) * 360;
+    },
+
+    // ---------- Reduktionsstart ----------
+    get reductionLabel() {
+        const r = this.s.reduction;
+        if (r.started) return '';
+        return r.starts_at ? `Dein Start ist geplant für ${longDate(r.starts_at)}.` : 'Du bist in der Vorbereitung – noch nicht gestartet.';
+    },
+
+    async startReduction() {
+        const settings = await startReductionNow();
+        if (!settings) return;
+        this.s = await api('get', '/heute/summary');
+        this.now = Date.now();
     },
 
     get islandLine() {

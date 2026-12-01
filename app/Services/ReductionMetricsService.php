@@ -126,13 +126,19 @@ class ReductionMetricsService
     public function totals(User $user, CarbonInterface $now): array
     {
         $settings = $user->setting();
+        if (! $settings->reductionStarted($now)) {
+            return ['active_days' => 0, 'cigarettes_avoided' => 0, 'money_saved' => 0.0, 'minutes_gained' => 0, 'saved_today' => 0.0];
+        }
+
         $activeDates = $this->windows->activeDates($user, $now);
         $today = $now->toDateString();
         if (! $activeDates->contains($today)) {
             $activeDates->push($today);
         }
 
+        // Nur Zigaretten ab dem Reduktionsstart zählen – vorher war Vorbereitung.
         $smokedPerDay = $user->smokeLogs()->smoked()
+            ->where('logged_at', '>=', $settings->reductionStart())
             ->where('logged_at', '<=', CarbonImmutable::parse($now)->endOfDay())
             ->pluck('logged_at')
             ->map(fn ($t) => CarbonImmutable::parse($t)->toDateString())
@@ -192,7 +198,7 @@ class ReductionMetricsService
         $settings = $user->setting();
         $limit = $settings->daily_limit;
 
-        if ($limit <= 1) {
+        if ($limit <= 1 || ! $settings->reductionStarted($now)) {
             return null;
         }
         if ($settings->limit_suggestion_snoozed_until !== null && $settings->limit_suggestion_snoozed_until->gte($now->copy()->startOfDay())) {

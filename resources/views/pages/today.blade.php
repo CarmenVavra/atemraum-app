@@ -48,6 +48,17 @@
         <span class="shrink-0 text-[15px] text-ink2" aria-hidden="true"><span x-text="corridor.count"></span> heute</span>
     </button>
 
+    {{-- Vorbereitung: Reduktion noch nicht gestartet --}}
+    <section x-show="!s.reduction.started" @if($summary['reduction']['started']) x-cloak @endif class="card mb-5 border-pri" aria-labelledby="prep-title">
+        <h2 id="prep-title" class="card-title">Bereit, wenn du es bist</h2>
+        <p class="mt-1 text-ink2" x-text="reductionLabel"></p>
+        <p class="mt-2 text-[15px] text-ink2">Schau dich in Ruhe um und stell alles ein. Ersparnis, rauchfreie Inseln und „Zeit für dich“ zählen erst ab deinem Start. Einträge kannst du schon jetzt machen.</p>
+        <div class="mt-4 flex flex-wrap gap-2">
+            <button type="button" class="btn-pri min-h-[48px]" x-on:click="startReduction()">Jetzt starten</button>
+            <a href="{{ route('goals') }}#start" class="btn-outline min-h-[48px]">Start planen</a>
+        </div>
+    </section>
+
     <div class="card-grid">
         {{-- Status: Tages-Korridor & Rauchfreie Insel --}}
         <section class="card" aria-labelledby="corridor-title">
@@ -97,8 +108,9 @@
                 </div>
                 <div>
                     <p class="text-ink2 text-[15px]">Rauchfreie Insel</p>
-                    <p class="text-[22px] font-semibold leading-tight">Seit <span x-text="duration(smokeFreeMinutes)"></span> rauchfrei</p>
-                    <p class="text-ink2 text-[15px]" x-text="islandLine"></p>
+                    <p x-show="s.reduction.started" class="text-[22px] font-semibold leading-tight">Seit <span x-text="duration(smokeFreeMinutes)"></span> rauchfrei</p>
+                    <p x-show="s.reduction.started" class="text-ink2 text-[15px]" x-text="islandLine"></p>
+                    <p x-show="!s.reduction.started" class="text-[18px] font-semibold leading-tight">Beginnt mit deinem Start</p>
                 </div>
             </div>
 

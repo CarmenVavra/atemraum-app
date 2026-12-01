@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -15,6 +17,7 @@ use Illuminate\Support\Carbon;
  * @property string $theme
  * @property bool $show_blood_pressure
  * @property Carbon|null $limit_suggestion_snoozed_until
+ * @property Carbon|null $reduction_started_at
  */
 class UserSetting extends Model
 {
@@ -29,6 +32,7 @@ class UserSetting extends Model
         'theme',
         'show_blood_pressure',
         'limit_suggestion_snoozed_until',
+        'reduction_started_at',
     ];
 
     protected $attributes = [
@@ -50,6 +54,7 @@ class UserSetting extends Model
             'daily_limit' => 'integer',
             'show_blood_pressure' => 'boolean',
             'limit_suggestion_snoozed_until' => 'date',
+            'reduction_started_at' => 'datetime',
         ];
     }
 
@@ -64,5 +69,21 @@ class UserSetting extends Model
         return $this->cigarettes_per_pack > 0
             ? $this->pack_price / $this->cigarettes_per_pack
             : 0.0;
+    }
+
+    /**
+     * Beginn der Reduktion – vorher werden weder Ersparnis noch Inseln gezählt.
+     */
+    public function reductionStart(): ?CarbonImmutable
+    {
+        return $this->reduction_started_at?->toImmutable();
+    }
+
+    /**
+     * Läuft die Reduktion zum Zeitpunkt $now bereits (Start gesetzt und erreicht)?
+     */
+    public function reductionStarted(CarbonInterface $now): bool
+    {
+        return $this->reduction_started_at !== null && $this->reduction_started_at->lte($now);
     }
 }

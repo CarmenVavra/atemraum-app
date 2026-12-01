@@ -36,13 +36,30 @@ class SmokeFreeWindowService
     }
 
     /**
-     * Minuten seit der letzten Zigarette (oder seit Kontoanlage, wenn noch nichts eingetragen wurde).
+     * Beginn der aktuellen rauchfreien Spanne: letzte Zigarette, frühestens der Reduktionsstart.
+     * Null, solange die Reduktion noch nicht gestartet ist.
+     */
+    public function islandSince(User $user, CarbonInterface $now): ?CarbonImmutable
+    {
+        $settings = $user->setting();
+        if (! $settings->reductionStarted($now)) {
+            return null;
+        }
+
+        $start = $settings->reductionStart();
+        $last = $this->lastSmokedAt($user, $now);
+
+        return $last !== null && $last->greaterThan($start) ? $last : $start;
+    }
+
+    /**
+     * Minuten seit der letzten Zigarette (bzw. seit dem Reduktionsstart; vorher 0).
      */
     public function currentSmokeFreeMinutes(User $user, CarbonInterface $now): int
     {
-        $since = $this->lastSmokedAt($user, $now) ?? $user->created_at?->toImmutable() ?? CarbonImmutable::parse($now);
+        $since = $this->islandSince($user, $now);
 
-        return max(0, (int) floor($since->diffInMinutes($now, true)));
+        return $since === null ? 0 : max(0, (int) floor($since->diffInMinutes($now, true)));
     }
 
     /**
@@ -174,12 +191,18 @@ class SmokeFreeWindowService
     }
 
     /**
-     * Alle Kalendertage, an denen die Person die App aktiv genutzt hat.
+     * Alle Kalendertage seit dem Reduktionsstart, an denen die Person die App aktiv genutzt hat.
      *
      * @return Collection<int, string>
      */
     public function activeDates(User $user, CarbonInterface $now): Collection
     {
+        $settings = $user->setting();
+        if (! $settings->reductionStarted($now)) {
+            return collect();
+        }
+
+        $startDate = $settings->reductionStart()?->toDateString() ?? $now->toDateString();
         $toDate = fn ($value) => CarbonImmutable::parse($value)->toDateString();
         $until = CarbonImmutable::parse($now)->endOfDay();
 
@@ -188,6 +211,7 @@ class SmokeFreeWindowService
             ->merge($user->breathingSessions()->where('started_at', '<=', $until)->pluck('started_at')->map($toDate))
             ->merge($user->vitalLogs()->where('date', '<=', $until->toDateString())->pluck('date')->map($toDate))
             ->merge($user->dayStatuses()->where('date', '<=', $until->toDateString())->pluck('date')->map($toDate))
+            ->filter(fn (string $date) => $date >= $startDate)
             ->unique()
             ->sort()
             ->values();

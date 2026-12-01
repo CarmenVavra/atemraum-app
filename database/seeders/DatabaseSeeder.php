@@ -35,7 +35,7 @@ class DatabaseSeeder extends Seeder
             $user->forceFill(['created_at' => $now->subDays(60)])->save();
 
             (new SetUpNewUser)->handle($user);
-            $user->setting()->update(['baseline_daily_cigarettes' => 15, 'pack_price' => 8.20, 'cigarettes_per_pack' => 20, 'daily_limit' => 8, 'wake_time' => '06:45']);
+            $user->setting()->update(['baseline_daily_cigarettes' => 15, 'pack_price' => 8.20, 'cigarettes_per_pack' => 20, 'daily_limit' => 8, 'wake_time' => '06:45', 'reduction_started_at' => $now->subDays(60)]);
             $user->smokeFreeWindows()->where('label', 'Vormittags')->update(['is_active' => true]);
 
             $this->seedLogs($user, $now);

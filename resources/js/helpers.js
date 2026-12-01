@@ -94,3 +94,21 @@ export function islandEnd(date) {
 }
 
 export const hhmm = (date) => `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+
+/** Datum lesbar auf Deutsch, z. B. „Montag, 7. Dezember“. */
+export function longDate(iso) {
+    return new Date(iso).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+/** Reduktion sofort starten – nach ruhiger Rückfrage. Gibt die neuen Einstellungen zurück oder null. */
+export async function startReductionNow() {
+    const ok = await confirmDialog({
+        title: 'Reduktion jetzt starten?',
+        message: 'Ab jetzt zählen Ersparnis, rauchfreie Inseln und Zeit für dich. Du kannst den Start jederzeit neu setzen.',
+        confirmLabel: 'Jetzt starten',
+    });
+    if (!ok) return null;
+    const res = await api('put', '/settings/reduction-start', {});
+    toast('Schön, dass du startest. In deinem Tempo.');
+    return res.settings;
+}

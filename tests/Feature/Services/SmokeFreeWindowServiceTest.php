@@ -88,7 +88,7 @@ class SmokeFreeWindowServiceTest extends TestCase
 
     public function test_smoke_free_days_count_only_finished_active_days_without_smoking(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['created_at' => now()->subDays(30)]);
         // aktiv & rauchfrei
         $user->dayStatuses()->create(['date' => '2026-11-28', 'smoke_free_day' => true]);
         SmokeLog::factory()->for($user)->resisted()->at('2026-11-27 10:00:00')->create();

@@ -10,6 +10,26 @@
     </header>
 
     <div class="card-grid">
+        {{-- Start der Reduktion --}}
+        <section id="start" class="card" style="grid-column: 1 / -1" aria-labelledby="start-title">
+            <h2 id="start-title" class="card-title">Start der Reduktion</h2>
+            <p class="mt-1 text-ink2" x-text="startStatus" aria-live="polite"></p>
+            <p class="mt-2 text-[15px] text-ink2">Ersparnis, rauchfreie Inseln und „Zeit für dich“ zählen erst ab deinem Start. Deine Einträge bleiben immer erhalten.</p>
+
+            <div class="mt-4 flex flex-wrap items-end gap-3">
+                <button type="button" class="btn-pri min-h-[48px]" x-show="!settings.reduction_started" x-on:click="startNow()">Jetzt starten</button>
+                <button type="button" class="btn-outline min-h-[48px]" x-show="settings.reduction_started" x-on:click="restartNow()">Neu beginnen ab jetzt</button>
+                <form class="flex flex-wrap items-end gap-2" x-on:submit.prevent="planStart()">
+                    <div>
+                        <label for="start-date" class="label">Oder an einem Tag starten</label>
+                        <input id="start-date" type="date" class="input !w-[190px]" x-model="startDate" x-bind:min="today" x-bind:max="maxDate">
+                    </div>
+                    <button type="submit" class="btn-outline min-h-[48px] disabled:opacity-40" x-bind:disabled="!startDate">Start planen</button>
+                </form>
+                <button type="button" class="btn-ghost min-h-[48px] !text-ink2" x-show="settings.reduction_started_at" x-on:click="resetStart()">Zurück in die Vorbereitung</button>
+            </div>
+        </section>
+
         {{-- Ausgangspunkt --}}
         <x-card title="Mein Ausgangspunkt">
             <div class="mt-4 space-y-4">

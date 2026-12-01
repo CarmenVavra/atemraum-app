@@ -28,6 +28,7 @@ class ReductionMetricsServiceTest extends TestCase
             'pack_price' => 8.20,
             'cigarettes_per_pack' => 20,
             'daily_limit' => 8,
+            'reduction_started_at' => '2026-11-01 00:00:00',
         ]);
         $this->user = $this->user->fresh();
     }

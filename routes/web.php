@@ -8,6 +8,7 @@ use App\Http\Controllers\GoalsController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RadarController;
+use App\Http\Controllers\ReductionStartController;
 use App\Http\Controllers\RewardGoalController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SmokeFreeWindowController;
@@ -55,6 +56,8 @@ Route::middleware('auth')->group(function () {
 
     Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
     Route::post('/settings/limit-suggestion', [SettingsController::class, 'limitSuggestion'])->name('settings.limit-suggestion');
+    Route::put('/settings/reduction-start', [ReductionStartController::class, 'update'])->name('reduction-start.update');
+    Route::delete('/settings/reduction-start', [ReductionStartController::class, 'destroy'])->name('reduction-start.destroy');
 
     // Konto (Breeze)
     Route::get('/konto', [ProfileController::class, 'edit'])->name('profile.edit');
