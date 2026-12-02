@@ -30,8 +30,9 @@ class RadarController extends Controller
         ];
 
         $smokeFreeDays = $this->windows->smokeFreeDaysCount($user, $now);
-        $band = $this->windows->dayBand($user, $yesterday);
-        $bandPart = $band['longest'] ? $this->windows->partOfDayLabel($band['longest']['start'] + intdiv($band['longest']['minutes'], 2)) : null;
+        // Tage vor dem Reduktionsstart haben keine Einträge – ohne Daten wäre das ganze Band fälschlich eine Insel.
+        $band = $this->windows->dayIsTracked($user, $yesterday) ? $this->windows->dayBand($user, $yesterday) : null;
+        $bandPart = $band !== null && $band['longest'] ? $this->windows->partOfDayLabel($band['longest']['start'] + intdiv($band['longest']['minutes'], 2)) : null;
 
         $heatmap = $this->patterns->heatmap($user, $now);
         $heatmap['levels'] = array_map(

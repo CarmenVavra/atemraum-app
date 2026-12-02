@@ -53,6 +53,16 @@ class SmokeFreeWindowService
     }
 
     /**
+     * Gehört der Kalendertag schon zur Reduktion (Start an oder vor diesem Tag)?
+     */
+    public function dayIsTracked(User $user, CarbonInterface $date): bool
+    {
+        $start = $user->setting()->reductionStart();
+
+        return $start !== null && $start->toDateString() <= $date->toDateString();
+    }
+
+    /**
      * Minuten seit der letzten Zigarette (bzw. seit dem Reduktionsstart; vorher 0).
      */
     public function currentSmokeFreeMinutes(User $user, CarbonInterface $now): int

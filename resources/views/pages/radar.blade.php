@@ -41,7 +41,7 @@
                 </div>
                 <div class="rounded-[16px] bg-pri-soft p-4">
                     <p class="text-ink2 text-[15px]">Längste Insel</p>
-                    <p class="text-[22px] font-semibold text-pri">{{ $band['longest'] ? Win::formatDuration($band['longest']['minutes']) : '–' }}</p>
+                    <p class="text-[22px] font-semibold text-pri">{{ $band !== null && $band['longest'] ? Win::formatDuration($band['longest']['minutes']) : '–' }}</p>
                     <p class="text-ink2 text-[15px]">gestern (06–22 Uhr)</p>
                 </div>
             </div>
@@ -49,6 +49,9 @@
 
         {{-- Gestern im Tagesband --}}
         <x-card title="Gestern im Tagesband" subtitle="Jede grüne Spanne ist eine Insel.">
+            @if($band === null)
+            <p class="tile mt-4 text-ink2">Gestern lag vor deinem Start – ab dem ersten vollen Tag siehst du hier deine Inseln.</p>
+            @else
             <div class="relative mt-4 h-16 overflow-hidden rounded-[14px] bg-surface2" role="img"
                  aria-label="Tagesband gestern von 6 bis 22 Uhr: {{ count($band['ticks']) }} Zigaretten, {{ count($band['islands']) }} rauchfreie Inseln ab 90 Minuten">
                 @foreach($band['islands'] as $island)
@@ -75,6 +78,7 @@
                     Gestern gab es keine Spanne ab 90 Minuten. Heute ist ein neuer Tag – vielleicht mit einer kleinen Insel.
                 @endif
             </p>
+            @endif
         </x-card>
 
         {{-- Heatmap --}}

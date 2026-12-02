@@ -106,6 +106,29 @@ class ReductionStartTest extends TestCase
             ->assertJsonPath('settings.reduction_started', false);
     }
 
+    public function test_radar_shows_no_day_band_for_yesterday_before_the_start(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-02 11:00'));
+        $user = User::factory()->preparing()->create(['created_at' => now()->subDays(3)]);
+        $user->setting()->update(['reduction_started_at' => '2026-12-02 07:00:00']);
+
+        $this->actingAs($user)->get('/radar')->assertOk()
+            ->assertSee('Gestern lag vor deinem Start')
+            ->assertDontSee('16 Std. 00 Min.');
+    }
+
+    public function test_radar_shows_day_band_once_yesterday_belongs_to_the_reduction(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-02 11:00'));
+        $user = User::factory()->preparing()->create(['created_at' => now()->subDays(3)]);
+        $user->setting()->update(['reduction_started_at' => '2026-12-01 07:00:00']);
+        SmokeLog::factory()->for($user)->at('2026-12-01 12:00:00')->create();
+
+        $this->actingAs($user)->get('/radar')->assertOk()
+            ->assertDontSee('Gestern lag vor deinem Start')
+            ->assertSee('Längste Insel: ', false);
+    }
+
     public function test_guests_cannot_change_the_start(): void
     {
         $this->putJson('/settings/reduction-start', [])->assertUnauthorized();
