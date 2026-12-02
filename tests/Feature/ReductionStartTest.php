@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\SmokeLog;
 use App\Models\User;
+use App\Services\PatternInsightService;
 use App\Services\ReductionMetricsService;
 use App\Services\SmokeFreeWindowService;
 use Carbon\CarbonImmutable;
@@ -127,6 +128,22 @@ class ReductionStartTest extends TestCase
         $this->actingAs($user)->get('/radar')->assertOk()
             ->assertDontSee('Gestern lag vor deinem Start')
             ->assertSee('Längste Insel: ', false);
+    }
+
+    public function test_heatmap_and_triggers_ignore_entries_before_the_start_day(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-02 11:00'));
+        $user = User::factory()->preparing()->create(['created_at' => now()->subDays(3)]);
+        $user->setting()->update(['reduction_started_at' => '2026-12-02 07:30:00']);
+        SmokeLog::factory()->for($user)->at('2026-11-30 16:00:00')->create(['trigger' => 'stress']);
+        SmokeLog::factory()->count(2)->for($user)->at('2026-12-02 07:00:00')->create();
+
+        $patterns = app(PatternInsightService::class);
+        $heatmap = $patterns->heatmap($user, now());
+
+        $this->assertSame(0, $heatmap['cells'][3][0]); // Mo 15–18 Uhr: vor dem Start
+        $this->assertSame(2, $heatmap['cells'][0][2]); // Mi 6–9 Uhr: Starttag zählt ganz
+        $this->assertSame(0, collect($patterns->triggerDistribution($user, now()))->sum('count'));
     }
 
     public function test_guests_cannot_change_the_start(): void

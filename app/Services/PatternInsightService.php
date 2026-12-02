@@ -41,7 +41,7 @@ class PatternInsightService
      */
     public function heatmap(User $user, CarbonInterface $now, int $days = 7): array
     {
-        $from = CarbonImmutable::parse($now)->subDays($days - 1)->startOfDay();
+        $from = $this->countFrom($user, CarbonImmutable::parse($now)->subDays($days - 1)->startOfDay());
 
         $cells = array_fill(0, count(self::SLOTS), array_fill(0, 7, 0));
         $slotTotals = array_fill(0, count(self::SLOTS), 0);
@@ -104,7 +104,7 @@ class PatternInsightService
      */
     public function triggerDistribution(User $user, CarbonInterface $now, int $days = 30): array
     {
-        $from = CarbonImmutable::parse($now)->subDays($days - 1)->startOfDay();
+        $from = $this->countFrom($user, CarbonImmutable::parse($now)->subDays($days - 1)->startOfDay());
 
         $counts = $user->smokeLogs()
             ->whereBetween('logged_at', [$from, $now])
@@ -146,6 +146,16 @@ class PatternInsightService
     /**
      * Ruhiger Hinweissatz zur Heatmap.
      */
+    /**
+     * Muster zählen erst ab dem Tag des Reduktionsstarts; Einträge davor bleiben gespeichert, fließen aber nicht ein.
+     */
+    private function countFrom(User $user, CarbonImmutable $from): CarbonImmutable
+    {
+        $start = $user->setting()->reductionStart()?->startOfDay();
+
+        return $start !== null && $start->greaterThan($from) ? $start : $from;
+    }
+
     public function heatmapSummary(?array $peak): string
     {
         if ($peak === null) {

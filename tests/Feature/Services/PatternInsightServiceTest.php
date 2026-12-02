@@ -25,7 +25,7 @@ class PatternInsightServiceTest extends TestCase
 
     public function test_heatmap_counts_cravings_per_weekday_and_slot(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['created_at' => now()->subDays(30)]);
         SmokeLog::factory()->for($user)->at('2026-11-30 16:00:00')->create();           // Mo 15–18
         SmokeLog::factory()->for($user)->resisted()->at('2026-11-30 17:30:00')->create(); // Mo 15–18
         SmokeLog::factory()->for($user)->postponed()->at('2026-11-28 07:00:00')->create(); // Sa 6–9
@@ -57,7 +57,7 @@ class PatternInsightServiceTest extends TestCase
 
     public function test_trigger_distribution_in_percent_with_top_trigger_tip(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['created_at' => now()->subDays(30)]);
         $make = fn (SmokeTrigger $t, int $n) => SmokeLog::factory()->count($n)->for($user)->at('2026-11-29 10:00:00')->create(['trigger' => $t]);
         $make(SmokeTrigger::Stress, 3);
         $make(SmokeTrigger::CoffeeRoutine, 1);
